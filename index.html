@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>melody — give one song, get 5 like it</title>
+<meta name="description" content="melody is a Taiwan-first music app. Give it one song you love and it returns 5 like it, filtered by a rule-based harness over collaborative-filtering candidates. Early-stage, built solo with AI coding agents.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBFBF9;--ink:#111;--mute:#6b6b66;--line:#e6e6e1;--card:#fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.65;font-size:17px}
+.wrap{max-width:760px;margin:0 auto;padding:0 22px}
+header{padding:56px 0 40px}
+.brand{font-weight:700;font-size:20px;letter-spacing:.02em}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.15;margin:28px 0 10px;font-weight:700;letter-spacing:-.01em}
+.zh{font-size:20px;color:var(--mute);margin:0 0 22px}
+.lead{font-size:19px;margin:0 0 22px;max-width:620px}
+.pill{display:inline-block;border:1px solid var(--ink);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:500;margin-right:6px;margin-bottom:6px}
+.pill.solid{background:var(--ink);color:#fff}
+section{padding:36px 0;border-top:1px solid var(--line)}
+h2{font-size:24px;margin:0 0 14px;font-weight:700}
+h3{font-size:17px;margin:0 0 4px}
+p{margin:0 0 14px}
+.mute{color:var(--mute)}
+ul{padding-left:20px;margin:0 0 14px}
+li{margin-bottom:6px}
+a{color:var(--ink);text-decoration-thickness:1px;text-underline-offset:3px}
+.flow{display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.n{flex:0 0 28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.step small{display:block;color:var(--mute);font-size:14px;line-height:1.5}
+.arrow{align-self:center;color:var(--mute);font-size:18px;line-height:1}
+.branch{margin-left:42px;border:1px dashed var(--mute);border-radius:14px;padding:12px 16px;background:transparent;font-size:15px}
+.branch b{font-weight:700}
+.rules{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:15px;line-height:1.5}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0 8px}
+figure{margin:0}
+figure img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:18px;background:#fff}
+figcaption{font-size:13px;color:var(--mute);margin-top:8px;line-height:1.45}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.road{border-left:2px solid var(--ink);padding-left:18px;margin:6px 0 0 6px}
+.road div{margin-bottom:16px}
+.road .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.btn{display:inline-block;background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px;text-decoration:none;font-weight:500}
+footer{padding:30px 0 60px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+@media(max-width:640px){.shots{grid-template-columns:repeat(2,1fr)}.rules,.cols{grid-template-columns:1fr}.branch{margin-left:0}body{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">melody</div>
+  <h1>Give one song.<br>Get 5 like it.</h1>
+  <p class="zh">喜歡這首？給你 5 首像它的。</p>
+  <p class="lead">melody is a Taiwan-first music app where people share songs and playlists, and where the first thing we are proving is a better way to find your next song: pick one track you love, get five that actually fit.</p>
+  <span class="pill solid">Early stage</span><span class="pill">Built solo, part-time</span><span class="pill">Not publicly launched</span>
+</header>
+
+<section>
+  <h2>Why</h2>
+  <p>Streaming charts mostly rank what is already popular, so they say little about what <em>you</em> would like. And a raw “similar songs” feed from a collaborative-filtering API is not a product either: in our own blind tests it returned live versions, covers, karaoke tracks and several songs from the same artist, and it has no data at all for new or niche songs.</p>
+  <p>The people who find music well tend to trust friends with similar taste. melody starts from one good recommendation moment, then grows toward that taste-based, social way of discovering music.</p>
+</section>
+
+<section>
+  <h2>How the recommendation works</h2>
+  <p>MusicAPI supplies raw candidates. The product is the <b>harness</b> around it: rules that decide what is allowed to reach a listener. An LLM is used only for one narrow job (below), not to generate the list.</p>
+  <div class="flow" aria-label="Recommendation pipeline diagram">
+    <div class="step"><div class="n">1</div><div><h3>One seed song</h3><small>Smart input: swapped title/artist, typos, casing and missing words are resolved automatically; pasted Spotify / Apple Music / YouTube links work too.</small></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">2</div><div><h3>Candidates from MusicAPI</h3><small>Collaborative-filtering similar songs, about 50 per seed, in their original order.</small></div></div>
+    <div class="branch"><b>No data for the seed</b> (new or niche song)? Claude Haiku picks three in-scene artists as stand-ins. Code, not the model, then finds their real catalogued songs; the stand-ins never appear in the results. If that also fails, melody asks for another song instead of guessing.</div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">3</div><div><h3>Harness filters</h3><small>Deterministic rules applied to every candidate:</small>
+      <div class="rules">
+        <div class="rule">Max one song per artist (seed artist included, features counted)</div>
+        <div class="rule">Originals only: no live, remix, cover, karaoke, instrumental, sped-up or slowed versions</div>
+        <div class="rule">Songs with a 30-second preview come first</div>
+        <div class="rule">Popularity tiers kept close to the seed's</div>
+      </div></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">4</div><div><h3>Verified and playable</h3><small>Titles, covers and previews are checked against the iTunes catalogue, with links out to Apple Music, Spotify and YouTube Music.</small></div></div>
+    <div class="arrow">↓</div>
+    <div class="step"><div class="n">5</div><div><h3>5 songs, “5 more” on demand</h3><small>Like / so-so buttons on each song. Every action is recorded per listener, so we can see what people actually do.</small></div></div>
+  </div>
+  <p class="mute">Principle: do not trust any single model or API output blindly. Cheap, inspectable rules sit between the data and the user.</p>
+</section>
+
+<section>
+  <h2>The app</h2>
+  <p>The main app is a phone-first PWA. These are real screenshots from our test environment (demo accounts, not real users; builds from late November 2026).</p>
+  <div class="shots">
+    <figure><img src="img/feed.jpg" alt="Feed: a post with a square cover carousel, a one-line note on the song, and a play button"><figcaption>Feed. Each post is a song with a short note, or a playlist. Square cover, one tap to preview.</figcaption></figure>
+    <figure><img src="img/post.jpg" alt="A post with a full-bleed square cover, like, comment and save counts, and a caption"><figcaption>Post. Swipe through the songs; like, comment, save.</figcaption></figure>
+    <figure><img src="img/tracks.jpg" alt="A bottom sheet listing the 4 tracks of a playlist with a note for each song"><figcaption>Playlist tracks, with a note per song.</figcaption></figure>
+    <figure><img src="img/compose.jpg" alt="Compose screen: a cover with a text box to write a few lines about the song"><figcaption>Compose. Pick a song, write a few lines, publish.</figcaption></figure>
+  </div>
+  <p class="mute" style="font-size:14px">Album artwork belongs to its respective owners and appears only as part of the app UI. The 5-song recommendation page is in friend testing and has no public screenshots yet.</p>
+</section>
+
+<section>
+  <h2>Key features</h2>
+  <div class="cols">
+    <ul>
+      <li>Share a song with a short note, or a playlist of up to 10 songs with a note per song</li>
+      <li>My Top 4 profile: four songs that define you</li>
+      <li>30-second previews, one playing at a time</li>
+      <li>Like, comment, save (“want to hear”)</li>
+    </ul>
+    <ul>
+      <li>One-seed, five-song recommendation with “5 more”</li>
+      <li>Open any song in Apple Music, Spotify or YouTube Music</li>
+      <li>Installable PWA, Traditional Chinese UI</li>
+      <li>Security basics: login throttling, CSRF origin checks, rate limits, CSP headers</li>
+    </ul>
+  </div>
+  <p class="mute">Design: milk-white, one typeface, black and white, nothing decorative. Subtraction over features.</p>
+</section>
+
+<section>
+  <h2>Tech stack</h2>
+  <p>Next.js 15 (App Router, TypeScript) · Neon Postgres · Vercel · MusicAPI for similar-song candidates · iTunes Search API for metadata, covers and previews · Claude Haiku for fallback seeds only · Playwright for end-to-end checks.</p>
+  <p>Built solo, in the evenings, with AI coding agents doing most of the implementation while I make the product decisions and review the results. 62 commits on <code>main</code> as of 5 Dec 2026. The code lives in a private repository.</p>
+</section>
+
+<section>
+  <h2>Status and roadmap</h2>
+  <div class="road">
+    <div><span class="tag">Done</span><br>Social app core: feed, post composer, playlists, Top 4, comments, saves, PWA, security hardening. Blind tests of the recommendation harness across five genre groups.</div>
+    <div><span class="tag">Now</span><br>Preparing a small test with 7 friends. Each gets a private page with 5 songs for the song they love. We measure demand, not accuracy: do they ask for 5 more, paste a link, or tap through to stream? The bar was set up front: at least 3 of 7 within 3 days. No user numbers to share yet.</div>
+    <div><span class="tag">Next</span><br>If the signal is there, fold recommendations into the main app and invite the same friends to measure retention.</div>
+    <div><span class="tag">Then</span><br>Taste-based discovery driven by real likes and skips instead of charts: what people with your taste are listening to, and new songs of the week. After that, richer social features and tools for artists to reach listeners; a native iOS app later.</div>
+  </div>
+  <p class="mute">The long-term moat is the experience and our own like/skip data, not any single API.</p>
+</section>
+
+<section>
+  <h2>Builder</h2>
+  <p>Doxie. I build melody solo, part-time, in the evenings.</p>
+  <p><a class="btn" href="https://x.com/imdoxie">@imdoxie on X</a></p>
+  <p class="mute" style="font-size:15px">The live app is in private testing and password-gated while it is early; this page is the public overview.</p>
+</section>
+
+<footer>melody · Taiwan-first · 2026. This page contains no accounts, keys or user data.</footer>
+</div>
+</body>
+</html>
